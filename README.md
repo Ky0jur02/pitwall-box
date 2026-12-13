@@ -1,6 +1,6 @@
 # 🏁 PitWall Box
 
-[![tests](https://github.com/YOUR-USERNAME/pitwall-box/actions/workflows/tests.yml/badge.svg)](https://github.com/YOUR-USERNAME/pitwall-box/actions/workflows/tests.yml)
+[![tests](https://github.com/Ky0jur02/pitwall-box/actions/workflows/tests.yml/badge.svg)](https://github.com/Ky0jur02/pitwall-box/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-cache-003B57?logo=sqlite&logoColor=white)
@@ -8,7 +8,7 @@
 
 **A Formula 1 pit wall in the browser.** Follow the 2026 season, replay any session with every car moving on the track map, or follow a race live, with real timing data, a tyre-wear model that predicts the best lap to pit, live championship projections, weather, overtakes and pit stops.
 
-**[▶ Live demo](https://YOUR-USERNAME.github.io/pitwall-box/)** · built solo by Rasheed Kenji T. Mallari (Computer Engineering, NU Fairview)
+**[▶ Live demo](https://Ky0jur02.github.io/pitwall-box/)** · built solo by Rasheed Kenji T. Mallari (Computer Engineering, NU Fairview)
 
 ![PitWall Box demo](docs/media/demo.gif)
 
@@ -73,7 +73,7 @@ Historical data is free. During a session, OpenF1 serves live data only to Spons
 
 ## Publish a public link
 
-**Automatic (recommended):** push the repo to GitHub, set **Settings → Pages → Source: GitHub Actions**, then run **Actions → deploy-site → Run workflow**. GitHub downloads the real season, builds the site, and publishes it at `https://YOUR-USERNAME.github.io/pitwall-box/`. It rebuilds every Monday after race weekends.
+**Automatic (recommended):** push the repo to GitHub, set **Settings → Pages → Source: GitHub Actions**, then run **Actions → deploy-site → Run workflow**. GitHub downloads the real season, builds the site, and publishes it at `https://Ky0jur02.github.io/pitwall-box/`. It rebuilds every Monday after race weekends.
 
 **Live server:** `render.yaml` deploys the Python backend to Render's free plan, with live mode included.
 
