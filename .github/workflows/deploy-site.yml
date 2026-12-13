@@ -1,0 +1,87 @@
+# Builds the public website from real 2026 data and publishes it on GitHub Pages.
+#
+# Runs every Monday (after race weekends) and whenever you press "Run workflow"
+# (Actions tab → deploy-site → Run workflow). The first run downloads the whole
+# season (about 1–2 hours on OpenF1's free tier); later runs reuse the saved
+# downloads and only fetch new sessions, so they take minutes.
+#
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+# Optional: Settings → Secrets → Actions → OPENF1_USERNAME / OPENF1_PASSWORD
+# (OpenF1 Sponsor account: faster downloads; never needed for finished sessions).
+name: deploy-site
+
+on:
+  workflow_dispatch:
+    inputs:
+      sessions:
+        description: "Which sessions to publish"
+        type: choice
+        options: ["race and qualifying", "every session"]
+        default: "race and qualifying"
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays 04:17 UTC (12:17 in Manila)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      OPENF1_USERNAME: ${{ secrets.OPENF1_USERNAME }}
+      OPENF1_PASSWORD: ${{ secrets.OPENF1_PASSWORD }}
+      SCOPE: ${{ github.event.inputs.sessions == 'every session' && 'all' || 'race-qualifying' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the tests first
+        run: python -m unittest discover tests
+
+      - name: Restore saved downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: data/pitwall.sqlite3
+          key: openf1-${{ github.run_id }}
+          restore-keys: openf1-
+
+      - name: Download finished sessions (resumes where the last run stopped)
+        run: |
+          if [ "$SCOPE" = all ]; then python tools/prefetch.py
+          else python tools/prefetch.py --only race qualifying; fi
+
+      - name: Save downloads for next time
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/pitwall.sqlite3
+          key: openf1-${{ github.run_id }}
+
+      - name: Build the static site
+        run: |
+          if [ "$SCOPE" = all ]; then python tools/build_site.py --sessions all --out dist/site
+          else python tools/build_site.py --sessions race qualifying --out dist/site; fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

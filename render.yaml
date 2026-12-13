@@ -1,0 +1,24 @@
+# Render Blueprint for the live server (Dashboard → New → Blueprint → pick this repo).
+# Gives a public URL like https://pitwall-box.onrender.com with live mode and on-demand
+# downloads. Free plan: sleeps after 15 min idle (first visit then takes ~1 min), and
+# the download cache is reset on each restart. For an always-on public site, use the
+# GitHub Pages workflow (.github/workflows/deploy-site.yml).
+services:
+  - type: web
+    name: pitwall-box
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PITWALL_SEASON
+        value: "2026"
+      - key: PITWALL_PUBLIC          # visitors can't start the whole-season download
+        value: "1"
+      - key: OPENF1_USERNAME         # optional OpenF1 Sponsor account, set in the dashboard
+        sync: false
+      - key: OPENF1_PASSWORD
+        sync: false

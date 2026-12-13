@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+data/*.sqlite3*
+data/bundles/
+.env
+dist/
+node_modules/
+.DS_Store
+
+# Team logos are trademarks of their owners. To keep them on your computer only
+# (not on GitHub), uncomment these lines:
+# frontend/logos/*.png
+# frontend/logos/*.svg
+# frontend/logos/*.webp
+# frontend/logos/logos.json

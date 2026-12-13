@@ -1,0 +1,17 @@
+{
+  "_how_to": "You usually don't need this file: just put images named after the teams in this folder (ferrari.png, red-bull.png, haas.png, racing-bulls.png \u2026) and restart. Use logos.json only to point extra team names at a file.",
+  "Red Bull Racing": "red-bull.png",
+  "Red Bull": "red-bull.png",
+  "Ferrari": "ferrari.png",
+  "Mercedes": "mercedes.png",
+  "McLaren": "mclaren.png",
+  "Aston Martin": "aston-martin.png",
+  "Alpine": "alpine.png",
+  "Williams": "williams.png",
+  "Racing Bulls": "racing-bulls.png",
+  "RB F1 Team": "racing-bulls.png",
+  "Haas F1 Team": "haas.png",
+  "Audi": "audi.png",
+  "Sauber": "audi.png",
+  "Cadillac": "cadillac.png"
+}

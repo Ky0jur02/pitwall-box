@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PitWall Box</title>
+  <script>
+    // Apply the saved theme before anything paints (light by default).
+    try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("pitwall.theme")) || "light"; }
+    catch { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315151e'/%3E%3Cpath d='M22 52 32 12h12L34 52z' fill='%23ff2d3d'/%3E%3Cpath d='M38 52l5-20h9l-5 20z' fill='%23ff8a3d'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ff2d3d">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">PITWALL<span>BOX</span></div>
+          <div class="session-title" id="sessionTitle">Loading…</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="iconbtn home-btn" id="homeBtn" hidden>◀ Season</button>
+        <button class="iconbtn theme-btn" id="themeBtn" title="Switch light / dark theme">🌙 Dark</button>
+        <span class="badge" id="sourceBadge">—</span>
+        <div class="lapbox">
+          <span class="lapbox-label" id="lapLabel">LAP</span>
+          <span class="lapbox-value" id="lapValue">0</span><span class="lapbox-total" id="lapTotal">/0</span>
+        </div>
+        <div class="clock" id="raceClock">0:00:00</div>
+      </div>
+    </header>
+
+    <section class="flagbar" id="flagbar" data-status="PRE" aria-live="polite">
+      <div class="flag-text" id="flagText">PRE-RACE</div>
+      <div class="sector-leds" aria-label="Sector flags">
+        <div class="led" data-sector="1"><span></span>S1</div>
+        <div class="led" data-sector="2"><span></span>S2</div>
+        <div class="led" data-sector="3"><span></span>S3</div>
+      </div>
+      <div class="wx" id="wxStrip" hidden></div>
+      <div class="flag-msg" id="flagMsg"></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="leaderboard">Timing <kbd>1</kbd></button>
+      <button class="tab" role="tab" data-view="map">Track Map <kbd>2</kbd></button>
+      <button class="tab" role="tab" data-view="driver">Driver Focus <kbd>3</kbd></button>
+      <button class="tab" role="tab" data-view="trace">Analysis <kbd>4</kbd></button>
+      <button class="tab" role="tab" data-view="control">Incidents <kbd>5</kbd></button>
+      <button class="tab" role="tab" data-view="champ">Championship <kbd>6</kbd></button>
+      <button class="tab" role="tab" data-view="grid">Grid <kbd>7</kbd></button>
+      <div class="tabs-spacer"></div>
+      <button class="iconbtn" id="soundBtn" title="Sound alerts" aria-pressed="false">🔇 Sound</button>
+    </nav>
+
+    <main class="views">
+      <section class="view" id="view-season">
+        <div id="seasonBody"><div class="view-msg">Loading the season…</div></div>
+      </section>
+
+      <section class="view" id="view-leaderboard">
+        <div id="raceTable">
+          <div class="lb-head">
+            <span>POS</span><span></span><span>DRIVER</span><span class="num">GAP</span><span class="num">INT</span>
+            <span class="num">LAST</span><span class="num">BEST</span><span>TYRE</span><span class="num">PIT</span>
+            <span class="num" title="Points if the race finished in this order">PTS</span><span></span>
+          </div>
+          <div class="lb-body" id="lbBody"></div>
+        </div>
+        <div id="sessTable" hidden></div>
+      </section>
+
+      <section class="view" id="view-map">
+        <div class="map-layout">
+          <div class="map-wrap" id="mapWrap">
+            <svg id="trackBg" class="track-svg track-bg" aria-hidden="true"></svg>
+            <svg id="trackSvg" class="track-svg" role="img" aria-label="Track map with live car positions"></svg>
+            <div class="map-key" id="mapLegend" hidden></div>
+            <div class="map-fastest" id="mapFastest" hidden></div>
+            <div class="map-ctrls">
+              <button class="iconbtn" id="zoomIn" title="Zoom in (or scroll)">＋</button>
+              <button class="iconbtn" id="zoomOut" title="Zoom out">－</button>
+              <button class="iconbtn" id="zoomReset" title="Show whole track">⟲</button>
+              <button class="iconbtn" id="followBtn" title="Keep the camera on the selected driver" aria-pressed="false">◎ Follow</button>
+            </div>
+            <div class="map-empty" id="mapEmpty" hidden>No car location data in this session file.</div>
+            <div class="compass" id="compass" hidden></div>
+            <div class="map-legend">Scroll to zoom · drag to move · click a driver to select · ✕ = out</div>
+          </div>
+          <ol class="map-list" id="mapList"></ol>
+        </div>
+      </section>
+
+      <section class="view" id="view-driver">
+        <div class="focus-picker">
+          <label for="focusSelect">Driver</label>
+          <span class="face-slot" id="fFace"></span>
+          <select id="focusSelect"></select>
+          <button class="iconbtn" id="favBtn" title="Set as favorite (alerts for this driver)">☆ Favorite</button>
+        </div>
+        <div class="focus-grid">
+          <div class="card card-pos">
+            <div class="card-label">POSITION</div>
+            <div class="big" id="fPos">—</div>
+            <div class="sub" id="fPosChange"></div>
+          </div>
+          <div class="card"><div class="card-label">GAP AHEAD</div><div class="mid" id="fAhead">—</div><div class="sub" id="fAheadWho"></div></div>
+          <div class="card"><div class="card-label">GAP BEHIND</div><div class="mid" id="fBehind">—</div><div class="sub" id="fBehindWho"></div></div>
+          <div class="card"><div class="card-label">LAST / BEST</div><div class="mid" id="fLast">—</div><div class="sub" id="fBest"></div></div>
+          <div class="card"><div class="card-label">TYRE</div><div class="mid" id="fTyre">—</div><div class="sub" id="fPits"></div></div>
+          <div class="card card-wide" id="mateCard">
+            <div class="card-label">TEAMMATE HEAD-TO-HEAD</div>
+            <div class="mate" id="mateBody"></div>
+          </div>
+          <div class="card card-wide" id="h2hCard">
+            <div class="card-label">HEAD-TO-HEAD · <span id="h2hA"></span> vs <span id="h2hB"></span><select id="h2hSelect"></select></div>
+            <div id="h2hBody"></div>
+          </div>
+          <div class="card card-wide">
+            <div class="card-label">LAP TIMES <span class="hint">(pit laps and safety-car laps excluded)</span></div>
+            <svg id="lapChart" class="lapchart" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Lap time chart"></svg>
+          </div>
+          <div class="card card-wide">
+            <div class="card-label">STINTS</div>
+            <div class="stintbar" id="stintBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-trace">
+        <div class="subnav" id="anaNav">
+          <button data-k="trace" class="on">Race trace</button>
+          <button data-k="tyres">Tyres &amp; strategy</button>
+          <button data-k="weather">Weather</button>
+          <button data-k="overtakes">Overtakes</button>
+          <button data-k="pits">Pit stops</button>
+        </div>
+        <div class="ana" id="ana-weather" hidden></div>
+        <div class="ana" id="ana-tyres" hidden></div>
+        <div class="ana" id="ana-overtakes" hidden></div>
+        <div class="ana" id="ana-pits" hidden></div>
+        <div class="ana" id="ana-trace">
+        <div class="trace-head">
+          <div><b>Race trace</b> <span class="hint">Each line is a car's time against the leader's average pace. Lines going up are faster than that pace, lines going down are slower. Shaded = SC / VSC; dots = pit stops; red-flag stoppages removed.</span></div>
+        </div>
+        <svg id="traceSvg" class="trace-svg" viewBox="0 0 1000 460" role="img" aria-label="Race trace chart"></svg>
+        <div class="trace-legend" id="traceLegend"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-control">
+        <h3 class="section-h">Neutralisations</h3>
+        <div class="periods" id="periodsPanel"></div>
+        <h3 class="section-h">Incidents &amp; stewards</h3>
+        <ul class="incident-list" id="incidentList"></ul>
+        <h3 class="section-h">Race control feed</h3>
+        <ul class="rc-list" id="rcList"></ul>
+      </section>
+
+      <section class="view" id="view-champ">
+        <div class="champ-bar">
+          <button class="btn champ-auto" id="champAutoBtn" aria-pressed="true" title="Keep the projected championship following the session as it happens">● Auto-update: ON</button>
+          <span class="champ-stamp" id="champStamp"></span>
+        </div>
+        <div id="champBody"></div>
+      </section>
+
+      <section class="view" id="view-grid">
+        <div id="gridBody"></div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div class="timeline">
+        <div class="tl-strip" id="tlStrip" aria-label="Session timeline: safety cars, red flags and incidents"></div>
+        <input type="range" id="scrubber" min="0" max="1000" value="0" step="1" aria-label="Replay position">
+      </div>
+      <button class="playbtn" id="playBtn" aria-label="Play">▶</button>
+      <select id="speedSelect" aria-label="Playback speed">
+        <option value="1">1×</option>
+        <option value="5">5×</option>
+        <option value="10" selected>10×</option>
+        <option value="30">30×</option>
+        <option value="60">60×</option>
+      </select>
+      <span class="timecode" id="timecode">0:00</span>
+      <button class="btn live-edge" id="liveEdgeBtn" hidden>● Jump to live</button>
+      <select id="embedSelect" aria-label="Session" hidden></select>
+      <div class="picker" id="sessionPicker" hidden>
+        <select id="yearSelect" aria-label="Season"></select>
+        <select id="raceSelect" aria-label="Grand Prix"></select>
+        <select id="sessionSelect" aria-label="Session"></select>
+        <button class="btn" id="loadBtn">Replay</button>
+        <button class="btn ghost" id="simLiveBtn" title="Stream this session as if it were live, at the selected speed">Simulate live</button>
+        <button class="btn ghost" id="goLiveBtn" title="Follow the session running right now">Go live</button>
+        <button class="btn ghost" id="demoBtn">Demo</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <div class="overlay round-overlay" id="roundOverlay" hidden><div class="round-card" id="roundCard"></div></div>
+  <div class="overlay" id="overlay" hidden><div class="overlay-card" id="overlayText"></div></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
